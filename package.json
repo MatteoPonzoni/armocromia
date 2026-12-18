@@ -1,0 +1,10 @@
+{
+  "name": "armocromia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Analisi armocromatica (16 stagioni) sul telefono, in JavaScript semplice.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}
