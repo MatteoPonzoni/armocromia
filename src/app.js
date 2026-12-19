@@ -8,6 +8,7 @@ import { extractFeatures } from "./extract.js";
 import { photosDiverge, finalResult, missingZones, combineFeatures } from "./combine.js";
 import { seasonLabel, SEASON_NAMES } from "./seasons.js";
 import { paletteFor } from "./palettes.js";
+import { initInstall, installCard, promptInstall } from "./install.js";
 
 const TEXTS = { it, en };
 const $ = (s) => document.querySelector(s);
@@ -39,8 +40,9 @@ const maxPhotos = () => (state.needThird ? 3 : 2);
 const screens = {
   home: () => `<div class="card"><h2>${t().home_h}</h2><p>${t().home_p}</p>
     <button class="main" data-a="start">${t().start}</button>
-    <button class="sec" data-a="info">${t().learn}</button></div>
-    <div class="card"><h2>${t().install_h}</h2><p class="warn">${t().install_ios}</p><p class="warn">${t().install_android}</p></div>`,
+    <button class="sec" data-a="info">${t().learn}</button>
+    <p class="warn">${t().legal_short} <button type="button" class="link" data-a="privacy">${t().legal_link}</button></p></div>
+    ${installCard(t())}`,
 
   questions: () => {
     const q = (k, label) => `<label class="q"><span>${label}</span><span class="yn">
@@ -129,10 +131,14 @@ const screens = {
         <label for="hair">${t().nat_hair}</label><select id="hair" data-a="nat" data-k="hair"><option value="">${t().pick}</option>${Object.keys(HAIR_PRESETS).map((k) => `<option value="${k}" ${state.natural.hair === k ? "selected" : ""}>${t().hair[k]}</option>`).join("")}</select>
         <label for="eyes">${t().nat_eyes}</label><select id="eyes" data-a="nat" data-k="eyes"><option value="">${t().pick}</option>${Object.keys(EYE_PRESETS).map((k) => `<option value="${k}" ${state.natural.eyes === k ? "selected" : ""}>${t().eyes[k]}</option>`).join("")}</select>
         <button class="sec" data-a="recalc">${t().recalc}</button></div>
-      <p class="warn">${t().warn}</p><button class="main" data-a="restart">${t().again}</button>`;
+      <p class="warn">${t().warn} <button type="button" class="link" data-a="privacy">${t().legal_link}</button></p><button class="main" data-a="restart">${t().again}</button>`;
   },
 
   info: () => infoCard() + `<button class="main" data-a="home">${t().back}</button>`,
+
+  privacy: () => `<div class="card"><h2>${t().privacy_h}</h2><ul>${t().privacy_list.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="card"><h2>${t().disclaimer_h}</h2><ul>${t().disclaimer_list.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+    <button class="main" data-a="back-privacy">${t().back}</button>`,
 };
 
 function infoCard() {
@@ -287,6 +293,9 @@ document.addEventListener("click", (e) => {
   if (a === "start") go("questions");
   else if (a === "home") go("home");
   else if (a === "info") go("info");
+  else if (a === "privacy") { if (state.screen !== "privacy") state.prevScreen = state.screen; go("privacy"); }
+  else if (a === "back-privacy") go({ camera: "shoot", busy: "home" }[state.prevScreen] || state.prevScreen || "home");
+  else if (a === "install") promptInstall();
   else if (a === "ans") { state.answers[el.dataset.k] = el.dataset.v === "1"; render(); }
   else if (a === "q-next") (state.answers.dyed || state.answers.lenses || state.answers.makeup) ? go("natural") : go("shoot");
   else if (a === "nat-next") go("shoot");
@@ -331,10 +340,11 @@ if ("serviceWorker" in navigator) {
   // Quando arriva una versione nuova: si ricarica subito se non si sta analizzando una foto,
   // altrimenti si mostra l'avviso e si ricarica a richiesta.
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (["home", "info", "questions"].includes(state.screen)) location.reload();
+    if (["home", "info", "questions", "privacy"].includes(state.screen)) location.reload();
     else { const box = $("#update"); box.innerHTML = `<span>${t().update}</span><button type="button">${t().update_btn}</button>`; box.classList.remove("hidden"); box.querySelector("button").onclick = () => location.reload(); }
   });
 }
 
 initLang();
+initInstall(() => { if (state.screen === "home") render(); });
 render();

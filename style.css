@@ -46,3 +46,11 @@ select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;f
 .camwrap video.mirror{transform:scaleX(-1)}
 .camwrap .oval{position:absolute;left:22%;right:22%;top:8%;bottom:30%;border:2px dashed rgba(255,255,255,.8);border-radius:50%;pointer-events:none}
 .camwrap .paper{position:absolute;left:25%;right:25%;bottom:6%;height:16%;border:2px dashed rgba(255,255,255,.8);border-radius:6px;pointer-events:none}
+
+button.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
+.note button.link{color:var(--mute)}
+ol.steps-list{margin:6px 0 10px;padding-left:22px}
+ol.steps-list li{padding:3px 0}
+details.more{margin-top:8px;font-size:14px}
+details.more summary{cursor:pointer;color:var(--acc)}
+.update.hidden{display:none}

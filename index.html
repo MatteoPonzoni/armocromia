@@ -5,10 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Armocromia</title>
 <meta name="theme-color" content="#b5543a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Armocromia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Scopri la tua stagione di armocromia. Le foto restano sul telefono.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +27,7 @@
   </header>
   <div id="update" class="update hidden"></div>
   <main id="screen"></main>
-  <p class="note" id="note"></p>
+  <p class="note"><button type="button" class="link" id="note" data-a="privacy"></button></p>
 </div>
 <input id="file-camera" type="file" accept="image/*" capture="user" class="hidden">
 <input id="file-gallery" type="file" accept="image/*" class="hidden">
