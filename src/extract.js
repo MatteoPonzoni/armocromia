@@ -4,7 +4,7 @@
 import { sampleZone, whiteBalanceGains, rgbToLab, labToLch, median } from "./color.js";
 import { faceMetrics, skinCircles, irisRings, pixelsInCircle, pixelsInRing, pixelsInHair } from "./zones.js";
 import { findPaper } from "./paper.js";
-import { checkQuality, laplacianVariance } from "./quality.js";
+import { checkQuality, laplacianVariance, glassesEvidence, glassesLikely, clippedFraction, hairCoverage } from "./quality.js";
 
 const SKIN_SAMPLE = { minPixels: 20 };
 
@@ -55,6 +55,9 @@ export function extractFeatures(img, detection) {
     y0: lm[159].y * H - 10, y1: lm[145].y * H + 10,
   };
   const sharpness = laplacianVariance(img, eyeBox);
+  const glasses = glassesEvidence(img, lm);
+  const clipped = clippedFraction([...cheekRpx, ...cheekLpx, ...foreheadPx]);
+  const hairOnSkin = hairMask ? Math.max(...[circles.cheekR, circles.cheekL, circles.forehead].map((c) => hairCoverage(hairMask, c))) : 0;
 
   if (!skinZones.length) {
     return { ok: false, reasons: ["noSkin"], quality: 0, features: null, details: { paper: paperInfo } };
@@ -67,12 +70,12 @@ export function extractFeatures(img, detection) {
   const q = checkQuality({
     faceCount, metrics, imgWidth: Math.min(W, H), landmarks: lm, blink, skinL: skin.L,
     cheeks: cheekR && cheekL ? { l: labOf(cheekL), r: labOf(cheekR) } : null,
-    paper: paperInfo, hairPixels: hairPx.length, sharpness, glassesLikely: false,
+    paper: paperInfo, hairPixels: hairPx.length, sharpness, glassesLikely: glassesLikely(glasses), clipped, hairOnSkin,
   });
 
   const features = { skin, hair: hair ? { ...labOf(hair), L: hair.L, C: hair.C, h: hair.h } : null, eyes: eyes ? { ...labOf(eyes), L: eyes.L, C: eyes.C, h: eyes.h } : null };
   return {
     ok: q.reasons.length === 0, reasons: q.reasons, quality: q.quality,
-    noPaper: q.noPaper, features, details: { paper: paperInfo, sharpness, hairPixels: hairPx.length },
+    noPaper: q.noPaper, features, details: { paper: paperInfo, sharpness, hairPixels: hairPx.length, glasses, clipped, hairOnSkin },
   };
 }
