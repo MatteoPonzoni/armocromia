@@ -65,7 +65,7 @@ export function extractFeatures(img, detection) {
   const skin = { ...skinLab, ...labToLch(skinLab) };
 
   const q = checkQuality({
-    faceCount, metrics, imgWidth: W, landmarks: lm, blink, skinL: skin.L,
+    faceCount, metrics, imgWidth: Math.min(W, H), landmarks: lm, blink, skinL: skin.L,
     cheeks: cheekR && cheekL ? { l: labOf(cheekL), r: labOf(cheekR) } : null,
     paper: paperInfo, hairPixels: hairPx.length, sharpness, glassesLikely: false,
   });

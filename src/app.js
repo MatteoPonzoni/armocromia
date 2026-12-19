@@ -203,9 +203,16 @@ async function switchCamera() {
 function captureFrame() {
   const v = $("#cam");
   if (!v || !v.videoWidth) return;
+  // Si salva solo la parte che l'utente vede nell'anteprima (riquadro 3:4, object-fit: cover):
+  // con una webcam 16:9 il video e' molto piu' largo e l'ovale di guida sembrerebbe piu' grande del vero.
+  const box = v.parentElement.getBoundingClientRect();
+  const aspect = box.width / box.height;
+  let sw = v.videoWidth, sh = v.videoHeight;
+  if (sw / sh > aspect) sw = Math.round(sh * aspect); else sh = Math.round(sw / aspect);
+  const sx = Math.round((v.videoWidth - sw) / 2), sy = Math.round((v.videoHeight - sh) / 2);
   const c = document.createElement("canvas");
-  c.width = v.videoWidth; c.height = v.videoHeight;
-  c.getContext("2d").drawImage(v, 0, 0);
+  c.width = sw; c.height = sh;
+  c.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
   c.toBlob((blob) => { stopCamera(); if (blob) onFile(blob); }, "image/jpeg", 0.95);
 }
 

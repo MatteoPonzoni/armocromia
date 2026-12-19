@@ -4,7 +4,7 @@
 import { rgbToLab } from "./color.js";
 
 export const QUALITY_LIMITS = {
-  minFaceWidthFraction: 0.30, // viso largo almeno il 30% dell'immagine
+  minFaceWidthFraction: 0.30, // viso largo almeno il 30% del lato corto dell'immagine
   maxYawRatio: 0.18,          // asimmetria naso/bordi, ~15 gradi
   maxBlink: 0.4,
   minSkinL: 35, maxSkinL: 92,
@@ -43,7 +43,7 @@ export function laplacianVariance(img, box) {
 }
 
 // Raccoglie i motivi di rifiuto. Ritorna { reasons:[chiave], quality:0..1 }.
-// input: { faceCount, metrics, imgWidth, landmarks, blink:{l,r}|null, skinL, cheeks:{l,r}|null (Lab),
+// input: { faceCount, metrics, imgWidth (lato corto), landmarks, blink:{l,r}|null, skinL, cheeks:{l,r}|null (Lab),
 //          paper:{fraction,cast}|null, hairPixels, sharpness, glassesLikely }
 export function checkQuality(inp, lim = QUALITY_LIMITS) {
   const reasons = [];

@@ -2,7 +2,7 @@
 // li tiene in cache, cosi' l'app funziona anche offline. Le foto non passano mai da qui.
 // Per rilasciare una versione nuova basta cambiare VERSION: la cache vecchia viene eliminata.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `armocromia-${VERSION}`;
 const ASSETS = [
   "./", "index.html", "style.css", "manifest.webmanifest",
