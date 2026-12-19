@@ -2,7 +2,7 @@
 // li tiene in cache, cosi' l'app funziona anche offline. Le foto non passano mai da qui.
 // Per rilasciare una versione nuova basta cambiare VERSION: la cache vecchia viene eliminata.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = `armocromia-${VERSION}`;
 const ASSETS = [
   "./", "index.html", "style.css", "manifest.webmanifest",
@@ -14,8 +14,9 @@ const ASSETS = [
   "models/face_landmarker.task", "models/hair_segmenter.tflite",
 ];
 
+// Si attiva subito: cosi' chi ha una versione vecchia passa a quella nuova senza passaggi.
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -27,7 +28,21 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("message", (e) => { if (e.data === "skipWaiting") self.skipWaiting(); });
 
+// Codice e pagine: prima la rete (cosi' una versione nuova arriva subito), la cache solo
+// se si e' offline. File pesanti (MediaPipe, modelli, icone): prima la cache.
+const isCode = (url) => /\.(html|js|mjs|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
+
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  if (isCode(url)) {
+    e.respondWith(
+      fetch(e.request, { cache: "no-cache" })
+        .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return res; })
+        .catch(() => caches.match(e.request, { ignoreSearch: true }))
+    );
+    return;
+  }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
 });

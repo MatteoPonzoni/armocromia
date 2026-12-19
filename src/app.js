@@ -321,7 +321,12 @@ if ("serviceWorker" in navigator) {
       nw?.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) showUpdate(reg); });
     });
   }).catch(() => {});
-  navigator.serviceWorker.addEventListener("controllerchange", () => location.reload());
+  // Quando arriva una versione nuova: si ricarica subito se non si sta analizzando una foto,
+  // altrimenti si mostra l'avviso e si ricarica a richiesta.
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (["home", "info", "questions"].includes(state.screen)) location.reload();
+    else { const box = $("#update"); box.innerHTML = `<span>${t().update}</span><button type="button">${t().update_btn}</button>`; box.classList.remove("hidden"); box.querySelector("button").onclick = () => location.reload(); }
+  });
 }
 
 initLang();
