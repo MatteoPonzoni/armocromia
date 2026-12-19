@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { skinCircles, irisRings, pixelsInCircle, pixelsInRing, faceMetrics, LM } from "../src/zones.js";
 import { findPaper } from "../src/paper.js";
-import { checkQuality, yawRatio, laplacianVariance } from "../src/quality.js";
+import { checkQuality, yawRatio, laplacianVariance, bandStrength, clippedFraction, hairCoverage } from "../src/quality.js";
 
 // Viso sintetico 400x500 con i landmark principali in posizioni plausibili.
 function fakeLandmarks() {
@@ -101,4 +101,26 @@ test("nitidezza: un'immagine piatta e' sfocata, una a scacchi e' nitida", () => 
   const box = { x0: 0, x1: 59, y0: 0, y1: 59 };
   assert.ok(laplacianVariance(flat, box) < 1);
   assert.ok(laplacianVariance(checker, box) > 1000);
+});
+
+test("bandStrength: una fascia vale, un passaggio graduale o un gradino no", () => {
+  const skin = [200, 160, 140];
+  const flat = Array.from({ length: 30 }, () => skin);
+  const band = flat.map((c, i) => (i >= 14 && i < 17 ? [30, 25, 25] : c));
+  const ramp = flat.map((c, i) => c.map((v) => v - 4 * i));          // ombra che scende
+  const step = flat.map((c, i) => (i < 15 ? [90, 70, 60] : c));     // sopracciglio sopra, pelle sotto
+  assert.ok(bandStrength(band, 2, 5) > 0.5);
+  assert.ok(bandStrength(flat, 2, 5) < 0.01);
+  assert.ok(bandStrength(ramp, 2, 5) < 0.01);
+  assert.ok(bandStrength(step, 2, 5) < 0.01);
+});
+
+test("clippedFraction e hairCoverage", () => {
+  assert.equal(clippedFraction([[255, 200, 180], [200, 160, 140]]), 0.5);
+  assert.equal(clippedFraction([]), 0);
+  const m = { data: new Uint8Array(100), width: 10, height: 10 };
+  for (let i = 0; i < 50; i++) m.data[i] = 1;                       // meta' alta
+  const c = hairCoverage(m, { cx: 5, cy: 5, r: 3 });
+  assert.ok(c > 0.3 && c < 0.7, String(c));
+  assert.equal(hairCoverage(null, { cx: 5, cy: 5, r: 3 }), 0);
 });

@@ -6,7 +6,7 @@ import en from "./i18n/en.js";
 import { HAIR_PRESETS, EYE_PRESETS, applyOverrides } from "./presets.js";
 import { extractFeatures } from "./extract.js";
 import { photosDiverge, finalResult, missingZones, combineFeatures } from "./combine.js";
-import { seasonLabel, SEASON_NAMES } from "./seasons.js";
+import { seasonLabel, SEASON_NAMES, SEASONS, allSeasons16 } from "./seasons.js";
 import { paletteFor } from "./palettes.js";
 import { initInstall, installCard, promptInstall } from "./install.js";
 
@@ -113,10 +113,7 @@ const screens = {
     const r = state.result;
     if (state.tab === "info" || !r) return tabs + infoCard();
     const label = seasonLabel(r, t().lang), second = SEASON_NAMES[r.second.season][t().lang];
-    if (state.tab === "tips") {
-      const warm = r.axes.T >= 0 ? "warm" : "cool";
-      return tabs + `<div class="card"><h2>${t().tips} – ${esc(label)}</h2><p class="warn">${t().tips_soon}</p><ul>${t().tips_list[warm].map((x) => `<li>${x}</li>`).join("")}</ul></div>`;
-    }
+    if (state.tab === "tips") return tabs + tipsCard(r, label);
     const pal = paletteFor(r.season, r.subgroup);
     const swatch = (a) => `<div class="sw">${a.map((c) => { const n = state.lang === "it" ? c[0] : c[1]; const hex = c[2]; return `<div><i style="background:${hex}" title="${esc(n)}"></i>${esc(n)}</div>`; }).join("")}</div>`;
     const badList = pal.bad.map((c) => [c[0], c[1], c[2]]);
@@ -142,7 +139,19 @@ const screens = {
 };
 
 function infoCard() {
-  return `<div class="card"><h2>${t().info_h}</h2>${t().info.map((p) => `<p>${p}</p>`).join("")}</div><p class="warn">${t().warn}</p>`;
+  const list = SEASONS.map((s) => `<li><b>${esc(SEASON_NAMES[s][t().lang])}</b>: ${allSeasons16().filter((x) => x.season === s).map((x) => esc(seasonLabel(x, t().lang))).join(", ")}</li>`).join("");
+  return `<div class="card"><h2>${t().info_h}</h2>${t().info.map((p) => `<p>${p}</p>`).join("")}
+    <h3>${t().info_list_h}</h3><ul>${list}</ul></div><p class="warn">${t().warn}</p>`;
+}
+
+// Pagina dei consigli per la stagione trovata (testi in i18n, season_tips).
+function tipsCard(r, label) {
+  const tp = t().season_tips[`${r.season}-${r.subgroup}`];
+  const sec = t().tips_sec;
+  const body = tp ? Object.keys(sec).map((k) => `<h3>${sec[k]}</h3><p>${tp[k]}</p>`).join("") : "";
+  return `<div class="card"><h2>${t().tips} – ${esc(label)}</h2>${tp ? `<p>${tp.intro}</p>` : ""}
+    <p class="warn">${t().tips_note}</p>
+    <h3>${t().tips_rule_h}</h3><p>${t().tips_rule}</p>${body}</div>`;
 }
 
 function whyText(r) {

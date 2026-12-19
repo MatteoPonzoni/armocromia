@@ -20,7 +20,7 @@ function fakeLandmarks() {
 }
 
 // Immagine sintetica con texture leggera (per superare il controllo di nitidezza).
-function scene({ cast = [1, 1, 1], withPaper = true }) {
+function scene({ cast = [1, 1, 1], withPaper = true, frame = null, glare = false }) {
   const data = new Uint8ClampedArray(W * H * 4);
   const put = (x, y, rgb) => {
     const i = (y * W + x) * 4;
@@ -29,20 +29,30 @@ function scene({ cast = [1, 1, 1], withPaper = true }) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let rgb = [60, 70, 80];                                  // sfondo
     if (y > 75 && y < 380 && x > 100 && x < 300) rgb = [205, 160, 140]; // pelle
-    if (y <= 120 && y > 40 && x > 90 && x < 310) rgb = [70, 40, 25];     // capelli (maschera sotto)
+    if (y <= 100 && y > 40 && x > 90 && x < 310) rgb = [70, 40, 25];     // capelli (maschera sotto)
     if (withPaper && y >= 400 && x > 80 && x < 320) rgb = [232, 228, 222];
+    if (glare && y > 200 && y < 300 && x > 100 && x < 300) rgb = [255, 252, 250];  // pelle bruciata dal flash
     const n = ((x * 7 + y * 13) % 5) - 2;                    // texture
     put(x, y, rgb.map((v) => v + n));
   }
   // iridi marroni
   for (const cx of [160, 240]) for (let y = 165; y < 195; y++) for (let x = cx - 14; x < cx + 14; x++)
     if ((x - cx) ** 2 + (y - 180) ** 2 < 144) put(x, y, [100, 65, 40]);
+  // montatura: ponte orizzontale sul naso e due cerchi intorno agli occhi
+  if (frame) {
+    const t = frame.thick ?? 3;
+    for (let y = 172; y < 172 + t; y++) for (let x = 172; x <= 228; x++) put(x, y, frame.rgb);
+    for (const cx of [160, 240]) for (let y = 140; y < 225; y++) for (let x = cx - 45; x < cx + 45; x++) {
+      const r = Math.hypot((x - cx) / 38, (y - 182) / 30);
+      if (r >= 1 && r < 1 + t / 30) put(x, y, frame.rgb);
+    }
+  }
   return { data, width: W, height: H };
 }
 
 function hairMask() {
   const d = new Uint8Array(W * H);
-  for (let y = 40; y <= 120; y++) for (let x = 90; x < 310; x++) d[y * W + x] = 1;
+  for (let y = 40; y <= 100; y++) for (let x = 90; x < 310; x++) d[y * W + x] = 1;
   return { data: d, width: W, height: H };
 }
 
@@ -80,4 +90,38 @@ test("capelli non visibili: motivo preciso", () => {
   const r = extractFeatures(scene({}), { ...det(), hairMask: { data: new Uint8Array(W * H), width: W, height: H } });
   assert.ok(r.reasons.includes("hairHidden"));
   assert.equal(r.features.hair, null);
+});
+
+test("occhiali con montatura scura: motivo 'glasses'", () => {
+  const r = extractFeatures(scene({ frame: { rgb: [25, 20, 20] } }), det());
+  assert.ok(r.reasons.includes("glasses"), JSON.stringify(r.details.glasses));
+});
+
+test("montatura sottile color argento su pelle chiara: rilevata dal colore", () => {
+  const r = extractFeatures(scene({ frame: { rgb: [178, 178, 182], thick: 2 } }), det());
+  assert.ok(r.reasons.includes("glasses"), JSON.stringify(r.details.glasses));
+});
+
+test("senza occhiali il ponte del naso e' pulito", () => {
+  const r = extractFeatures(scene({}), det());
+  assert.ok(r.details.glasses.bridge < 0.05, JSON.stringify(r.details.glasses));
+});
+
+test("capelli sulla fronte: motivo 'hairOnFace'", () => {
+  const m = hairMask();
+  for (let y = 100; y <= 140; y++) for (let x = 150; x < 250; x++) m.data[y * W + x] = 1;
+  const r = extractFeatures(scene({}), { ...det(), hairMask: m });
+  assert.ok(r.reasons.includes("hairOnFace"));
+});
+
+test("pelle bruciata da flash o sole: motivo 'glare'", () => {
+  const r = extractFeatures(scene({ glare: true }), det());
+  assert.ok(r.reasons.includes("glare"), `clipped ${r.details.clipped}`);
+});
+
+test("viso tagliato dall'inquadratura: motivo 'outOfFrame'", () => {
+  const d = det();
+  d.landmarks[LM.chin] = { x: 0.5, y: 1.1 };
+  const r = extractFeatures(scene({}), d);
+  assert.ok(r.reasons.includes("outOfFrame"));
 });
