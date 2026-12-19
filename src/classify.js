@@ -2,20 +2,24 @@
 // Decisione AM-05: stagione dai quadranti, sottogruppo dal tratto dominante,
 // risultato = stagione principale + seconda vicina + confidenza ("indicativo").
 //
-// ATTENZIONE: tutte le soglie in THRESHOLDS sono valori di PARTENZA presi dalla
-// letteratura. Vanno tarati con foto di prova prima di fidarsi del risultato.
+// ATTENZIONE: le soglie in THRESHOLDS non sono validate. Partivano dalla letteratura;
+// il 19/12/2026 tre valori (skinHueNeutral 40, hairWeight 0.5, darkLCenter 30) sono stati
+// ritoccati su 16 volti SINTETICI (4 per stagione, vedi validation/ nella mappa).
+// E' un adattamento ai dati, non una validazione: servono foto vere con stagione nota.
 
 import { ita } from "./color.js";
 import { SUBGROUPS } from "./seasons.js";
 
 export const THRESHOLDS = {
-  // Asse T: tinta della pelle h (gradi, in LCh). Neutro circa a 55, scala 10 gradi.
-  skinHueNeutral: 55, skinHueScale: 10,
-  hairHueNeutral: 45, hairHueScale: 15,
-  hairHueWeight: 0.2,
+  // Asse T: tinta della pelle h (gradi, in LCh). Neutro a 40, scala 10 gradi.
+  skinHueNeutral: 40, skinHueScale: 10,
+  // Il calore dei capelli (riflessi dorati/rossi contro cenere) si misura con b* dei capelli:
+  // i capelli neri o cenere hanno b* vicino a 0, quelli caldi hanno b* alto.
+  hairBNeutral: 10, hairBScale: 10,
+  hairWeight: 0.5,
   // Asse V: L* di pelle (centro 62, scala 18), capelli e occhi (centro 40, scala 22).
   skinLCenter: 62, skinLScale: 18,
-  darkLCenter: 40, darkLScale: 22,
+  darkLCenter: 30, darkLScale: 22,
   // Asse C: croma medio ponderato, centro 22, scala 10.
   chromaCenter: 22, chromaScale: 10,
   // Asse K: differenza di L* con pelle (capelli 60%, occhi 40%), centro 30, scala 15.
@@ -30,26 +34,16 @@ export const THRESHOLDS = {
 
 const clamp = (x, lo = -1, hi = 1) => Math.min(hi, Math.max(lo, x));
 
-// Differenza di tinta con segno, in gradi, nell'intervallo (-180, 180].
-function hueDiff(h, ref) {
-  let d = (h - ref) % 360;
-  if (d > 180) d -= 360;
-  if (d <= -180) d += 360;
-  return d;
-}
-
 // features: { skin:{L,a,b,C,h}, hair:{L,C,h}, eyes:{L,C,h} } da sampleZone.
 export function computeAxes(f, th = THRESHOLDS) {
   const { skin, hair, eyes } = f;
 
-  // La tinta dei capelli conta poco e solo se il colore e' abbastanza saturo:
-  // un nero o un grigio hanno una tinta senza significato.
-  const hairReliability = clamp(hair.C / 15, 0, 1);
-  const hairTerm = clamp(hueDiff(hair.h, th.hairHueNeutral) / th.hairHueScale);
-  const wHair = th.hairHueWeight * hairReliability;
-  const T = clamp(
-    (1 - wHair) * ((skin.h - th.skinHueNeutral) / th.skinHueScale) + wHair * hairTerm
-  );
+  // Il calore dei capelli conta per una quota hairWeight; b* di capelli e' piu' stabile
+  // della tinta (un nero o un grigio hanno una tinta senza significato).
+  const hairB = hair.b ?? hair.C * Math.sin((hair.h * Math.PI) / 180);
+  const hairTerm = clamp((hairB - th.hairBNeutral) / th.hairBScale);
+  const skinTerm = (skin.h - th.skinHueNeutral) / th.skinHueScale;
+  const T = clamp((1 - th.hairWeight) * skinTerm + th.hairWeight * hairTerm);
 
   const angle = ita(skin);
   const extreme = angle > th.itaVeryLight || angle < th.itaVeryDark;

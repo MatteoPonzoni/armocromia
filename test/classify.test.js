@@ -34,7 +34,7 @@ test("caldo, scuro, spento -> Autunno", () => {
 });
 
 test("freddo, chiaro, spento -> Estate", () => {
-  const r = classify(f({ L: 74, C: 14, h: 45 }, { L: 55, C: 8, h: 55 }, { L: 55, C: 8, h: 240 }));
+  const r = classify(f({ L: 74, C: 14, h: 30 }, { L: 55, C: 8, h: 55 }, { L: 55, C: 8, h: 240 }));
   assert.equal(r.season, "summer");
 });
 
@@ -61,7 +61,7 @@ test("un tratto dominante forte da' il sottogruppo, uno debole 'Assoluta'", () =
   const light = classify(f({ L: 85, C: 22, h: 62 }, { L: 80, C: 28, h: 72 }, { L: 75, C: 20, h: 230 }));
   assert.equal(light.season, "spring");
   assert.equal(light.subgroup, "light");
-  const neutral = classify(f({ L: 62, C: 22, h: 57 }, { L: 40, C: 22, h: 47 }, { L: 40, C: 22, h: 100 }));
+  const neutral = classify(f({ L: 62, C: 22, h: 40 }, { L: 40, C: 22, h: 28 }, { L: 40, C: 22, h: 100 }));
   assert.equal(neutral.subgroup, "true");
 });
 

@@ -29,7 +29,10 @@ function initLang() {
 function setLang(l) { state.lang = l; store("lang", l); render(); }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const go = (screen, extra = {}) => { Object.assign(state, { screen }, extra); render(); window.scrollTo(0, 0); };
+const go = (screen, extra = {}) => {
+  if (screen !== "camera") stopCamera();
+  Object.assign(state, { screen }, extra); render(); window.scrollTo(0, 0);
+};
 const maxPhotos = () => (state.needThird ? 3 : 2);
 
 // ---------- schermate ----------
@@ -72,6 +75,12 @@ const screens = {
       <button class="main" data-a="shoot">${t().shoot}</button>
       <button class="sec" data-a="gallery">${t().gallery}</button></div>`;
   },
+
+  camera: () => `<div class="card"><div class="camwrap"><video id="cam" playsinline muted autoplay></video><div class="oval"></div><div class="paper"></div></div>
+    <p class="warn">${t().cam_hint}</p>
+    <button class="main" data-a="cam-capture">${t().cam_capture}</button>
+    <button class="sec" data-a="cam-switch">${t().cam_switch}</button>
+    <button class="sec" data-a="cam-cancel">${t().cam_cancel}</button></div>`,
 
   busy: () => `<div class="card"><div class="spin"></div><p style="text-align:center">${state.busyMsg}</p></div>`,
 
@@ -145,6 +154,59 @@ function render() {
   $("#flag-it").className = lang === "it" ? "on" : "";
   $("#flag-en").className = lang === "en" ? "on" : "";
   $("#screen").innerHTML = (screens[state.screen] || screens.home)();
+  if (state.screen === "camera") attachStream();
+}
+
+// ---------- fotocamera dal vivo (telefono o webcam) ----------
+const cam = { stream: null, facing: "user" };
+
+function stopCamera() {
+  cam.stream?.getTracks().forEach((tr) => tr.stop());
+  cam.stream = null;
+}
+
+async function openStream() {
+  stopCamera();
+  cam.stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: cam.facing }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false,
+  });
+}
+
+async function startCamera() {
+  state.error = "";
+  if (!navigator.mediaDevices?.getUserMedia) {
+    state.error = t().cam_unavailable; render();
+    return $("#file-camera").click();   // ripiego: fotocamera di sistema
+  }
+  try {
+    await openStream();
+    go("camera");
+  } catch (e) {
+    console.error(e);
+    go("shoot", { error: t().cam_denied });
+  }
+}
+
+function attachStream() {
+  const v = $("#cam");
+  if (!v || !cam.stream) return;
+  v.classList.toggle("mirror", cam.facing === "user");   // anteprima a specchio, lo scatto no
+  v.srcObject = cam.stream;
+  v.play?.().catch(() => {});
+}
+
+async function switchCamera() {
+  cam.facing = cam.facing === "user" ? "environment" : "user";
+  try { await openStream(); attachStream(); } catch { cam.facing = cam.facing === "user" ? "environment" : "user"; try { await openStream(); attachStream(); } catch {} }
+}
+
+function captureFrame() {
+  const v = $("#cam");
+  if (!v || !v.videoWidth) return;
+  const c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  c.toBlob((blob) => { stopCamera(); if (blob) onFile(blob); }, "image/jpeg", 0.95);
 }
 
 // ---------- flusso ----------
@@ -221,7 +283,10 @@ document.addEventListener("click", (e) => {
   else if (a === "ans") { state.answers[el.dataset.k] = el.dataset.v === "1"; render(); }
   else if (a === "q-next") (state.answers.dyed || state.answers.lenses || state.answers.makeup) ? go("natural") : go("shoot");
   else if (a === "nat-next") go("shoot");
-  else if (a === "shoot") $("#file-camera").click();
+  else if (a === "shoot") startCamera();
+  else if (a === "cam-capture") captureFrame();
+  else if (a === "cam-switch") switchCamera();
+  else if (a === "cam-cancel") go("shoot");
   else if (a === "gallery") $("#file-gallery").click();
   else if (a === "use") acceptPhoto(false);
   else if (a === "proceed") acceptPhoto(true);
