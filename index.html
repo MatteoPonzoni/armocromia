@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armocromia</title>
+<meta name="theme-color" content="#b5543a">
+<meta name="description" content="Scopri la tua stagione di armocromia. Le foto restano sul telefono.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="title">Armocromia</h1>
+    <div class="flags">
+      <button id="flag-it" type="button" aria-label="Italiano">🇮🇹</button>
+      <button id="flag-en" type="button" aria-label="English">🇬🇧</button>
+    </div>
+  </header>
+  <div id="update" class="update hidden"></div>
+  <main id="screen"></main>
+  <p class="note" id="note"></p>
+</div>
+<input id="file-camera" type="file" accept="image/*" capture="user" class="hidden">
+<input id="file-gallery" type="file" accept="image/*" class="hidden">
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

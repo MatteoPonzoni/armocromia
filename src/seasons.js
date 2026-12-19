@@ -58,7 +58,7 @@ export function allSeasons16() {
 
 export function seasonLabel({ season, subgroup }, lang = "it") {
   const s = SEASON_NAMES[season][lang];
-  const g = SUBGROUP_NAMES[subgroup][lang];
-  if (subgroup === "true") return lang === "it" ? `${s} ${season === "autumn" || season === "winter" ? "Assoluto" : "Assoluta"}` : `True ${s}`;
-  return lang === "it" && (season === "autumn" || season === "winter") && g === "Warm" ? `${s} Warm` : `${s} ${g}`;
+  if (lang === "en") return subgroup === "true" ? `True ${s}` : `${SUBGROUP_NAMES[subgroup].en} ${s}`;
+  if (subgroup === "true") return `${s} ${season === "autumn" || season === "winter" ? "Assoluto" : "Assoluta"}`;
+  return `${s} ${SUBGROUP_NAMES[subgroup].it}`;
 }
