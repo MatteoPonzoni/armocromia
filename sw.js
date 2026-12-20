@@ -2,7 +2,7 @@
 // li tiene in cache, cosi' l'app funziona anche offline. Le foto non passano mai da qui.
 // Per rilasciare una versione nuova basta cambiare VERSION: la cache vecchia viene eliminata.
 
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = `armocromia-${VERSION}`;
 const ASSETS = [
   "./", "index.html", "style.css", "manifest.webmanifest",
@@ -10,7 +10,7 @@ const ASSETS = [
   "icons/maskable-192.png", "icons/maskable-512.png",
   "src/app.js", "src/detect.js", "src/extract.js", "src/color.js", "src/zones.js", "src/paper.js",
   "src/quality.js", "src/classify.js", "src/combine.js", "src/seasons.js", "src/presets.js", "src/palettes.js",
-  "src/install.js", "src/i18n/it.js", "src/i18n/en.js",
+  "src/install.js", "src/questions.js", "src/i18n/it.js", "src/i18n/en.js",
   "vendor/mediapipe/vision_bundle.mjs", "vendor/mediapipe/wasm/vision_wasm_internal.js", "vendor/mediapipe/wasm/vision_wasm_internal.wasm",
   "models/face_landmarker.task", "models/hair_segmenter.tflite",
 ];

@@ -9,6 +9,7 @@ import { photosDiverge, finalResult, missingZones, combineFeatures } from "./com
 import { seasonLabel, SEASON_NAMES, SEASONS, allSeasons16 } from "./seasons.js";
 import { paletteFor } from "./palettes.js";
 import { initInstall, installCard, promptInstall } from "./install.js";
+import { allAnswered } from "./questions.js";
 
 const TEXTS = { it, en };
 const $ = (s) => document.querySelector(s);
@@ -48,10 +49,10 @@ const screens = {
     const q = (k, label) => `<label class="q"><span>${label}</span><span class="yn">
       <button data-a="ans" data-k="${k}" data-v="1" class="${state.answers[k] === true ? "on" : ""}">${t().yes}</button>
       <button data-a="ans" data-k="${k}" data-v="0" class="${state.answers[k] === false ? "on" : ""}">${t().no}</button></span></label>`;
-    const done = Object.values(state.answers).every((v) => v !== null);
+    const done = allAnswered(state.answers);
     return `<div class="card"><h2>${t().q_h}</h2><p>${t().q_p}</p>${q("dyed", t().q_dyed)}${q("lenses", t().q_lenses)}${q("makeup", t().q_makeup)}
       <p class="warn">${t().q_disclaimer}</p>
-      <button class="main" data-a="q-next" ${done ? "" : "disabled"}>${t().continue}</button>
+      <button class="main" data-a="q-next" ${done ? "" : `disabled aria-disabled="true"`}>${t().continue}</button>
       <button class="sec" data-a="home">${t().back}</button></div>`;
   },
 
@@ -297,7 +298,7 @@ function restart() {
 // ---------- eventi ----------
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-a]");
-  if (!el || el.tagName === "SELECT") return;
+  if (!el || el.tagName === "SELECT" || el.disabled) return;
   const a = el.dataset.a;
   if (a === "start") go("questions");
   else if (a === "home") go("home");
@@ -306,7 +307,7 @@ document.addEventListener("click", (e) => {
   else if (a === "back-privacy") go({ camera: "shoot", busy: "home" }[state.prevScreen] || state.prevScreen || "home");
   else if (a === "install") promptInstall();
   else if (a === "ans") { state.answers[el.dataset.k] = el.dataset.v === "1"; render(); }
-  else if (a === "q-next") (state.answers.dyed || state.answers.lenses || state.answers.makeup) ? go("natural") : go("shoot");
+  else if (a === "q-next") { if (allAnswered(state.answers)) (state.answers.dyed || state.answers.lenses || state.answers.makeup) ? go("natural") : go("shoot"); }
   else if (a === "nat-next") go("shoot");
   else if (a === "shoot") startCamera();
   else if (a === "cam-capture") captureFrame();
