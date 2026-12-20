@@ -95,8 +95,8 @@ export default {
     "Use it as a style guide and for fun. A confirmation needs an in-person analysis with color drapes.",
   ],
   update: "Update available", update_btn: "Reload", privacy: "Photos stay on your phone.",
-  // Long tips, one page per season. DRAFT written by Claude, to be reviewed (Matt).
-  tips_note: "Draft, to be reviewed. This is a style guide, not a rulebook: if a color makes you feel good, wear it.",
+  // Long tips, one page per season. Written by Claude, approved by Matt (2026-12-20).
+  tips_note: "This is a style guide, not a rulebook: if a color makes you feel good, wear it.",
   tips_rule_h: "The golden rule",
   tips_rule: "Your palette matters most near your face: tops, shirts, scarves, earrings, glasses frames. You can still wear the colors to avoid away from your face, in trousers, skirts, shoes and bags.",
   tips_sec: { wear: "Your colors", outfit: "Outfit ideas", fabrics: "Fabrics", prints: "Prints and patterns", makeup: "Makeup", hair: "Hair", metals: "Jewelry and metals", avoid: "Avoid (near your face)" },

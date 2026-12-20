@@ -95,8 +95,8 @@ export default {
     "Usalo come guida di stile e per curiosità. Per una conferma serve un'analisi dal vivo con i teli colorati.",
   ],
   update: "Aggiornamento disponibile", update_btn: "Ricarica", privacy: "Le foto restano sul telefono.",
-  // Consigli lunghi, una pagina per stagione. BOZZA scritta da Claude, da rivedere (Matt).
-  tips_note: "Bozza da rivedere. È una guida di stile, non una regola: se un colore ti fa stare bene, indossalo.",
+  // Consigli lunghi, una pagina per stagione. Scritti da Claude, approvati da Matt (20/12/2026).
+  tips_note: "È una guida di stile, non una regola: se un colore ti fa stare bene, indossalo.",
   tips_rule_h: "La regola d'oro",
   tips_rule: "I colori della tua palette contano soprattutto vicino al viso: maglie, camicie, sciarpe, orecchini, montature. Quelli da evitare puoi usarli lontano dal viso, per pantaloni, gonne, scarpe e borse.",
   tips_sec: { wear: "I tuoi colori", outfit: "Idee di outfit", fabrics: "Tessuti", prints: "Stampe e fantasie", makeup: "Trucco", hair: "Capelli", metals: "Gioielli e metalli", avoid: "Da evitare (vicino al viso)" },
